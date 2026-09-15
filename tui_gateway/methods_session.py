@@ -1101,7 +1101,8 @@ def _(rid, params: dict) -> dict:
     session = _sessions.get(params.get("session_id") or "")
     try:
         from agent.oneshot import run_oneshot
-        with (_session_profile_runtime_scope(session) if session else contextlib.nullcontext()):
+        # Sessionless = launch profile: bind its scope too (a no-op until the process multiplexes).
+        with _session_profile_runtime_scope(session or {}):
             return _ok(rid, {"text": run_oneshot(
                 instructions=instructions, user_input=user_input, template=template, variables=variables,
                 task=(params.get("task") or "title_generation").strip() or "title_generation",
